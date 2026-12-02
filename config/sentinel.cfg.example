@@ -6,6 +6,7 @@ MIN_CONFIDENCE=MED
 LISTENER_MODE=false
 IBEACON_MODE=false
 AUDIO_ALERTS=true
+RELAY_ESPNOW=false
 LOG_FILE=/logs/sentinel.csv
 # Custom SSID/name patterns (substring match, case-insensitive)
 # MY_ALERT=FBI_Van

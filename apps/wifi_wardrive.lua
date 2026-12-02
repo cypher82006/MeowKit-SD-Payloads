@@ -74,6 +74,28 @@ local scanning = false
 local b_hold_start = 0
 local decloaked_cache = {}
 
+-- Load OUI vendor database (/config/ouis.cfg or .example)
+local VENDOR_OUI = {}
+do
+    local txt = meow.read_file and (meow.read_file("/config/ouis.cfg") or meow.read_file("/config/ouis.cfg.example"))
+    if txt then
+        for line in txt:gmatch("[^\r\n]+") do
+            line = line:match("^%s*(.-)%s*$")
+            if line ~= "" and not line:match("^[#;]") then
+                local pfx, _, _, lbl = line:match("^([^,]+),([^,]+),([^,]+),(.+)$")
+                if pfx and lbl then
+                    VENDOR_OUI[pfx:match("^%s*(.-)%s*$"):upper()] = lbl:match("^%s*(.-)%s*$")
+                end
+            end
+        end
+    end
+end
+
+local function lookup_vendor(bssid)
+    if not bssid then return "" end
+    return VENDOR_OUI[bssid:upper():sub(1, 8)] or ""
+end
+
 -- Safe file append helper
 local function append_record(path, line)
     if meow.append_file then
@@ -90,7 +112,7 @@ end
 local existing_csv = meow.read_file and meow.read_file(config.log_file)
 if not existing_csv or #existing_csv == 0 then
     if meow.write_file then
-        meow.write_file(config.log_file, "Timestamp_ms,BSSID,SSID,RSSI,Channel,Encrypted,Decloaked\n")
+        meow.write_file(config.log_file, "Timestamp_ms,BSSID,SSID,RSSI,Channel,Encrypted,Decloaked,Vendor\n")
     end
 end
 
@@ -129,12 +151,12 @@ function draw_hud()
         local bar_col = ap.rssi > -60 and COL_LIME or (ap.rssi > -75 and COL_CYAN or COL_ORANGE)
         meow.rect(12, y + 8, bar_w, 14, bar_col, true)
 
-        -- SSID Display
+        -- SSID + Optional OUI Vendor Display
         local display_name = ap.ssid
         if ap.decloaked then
             display_name = "*" .. string.sub(ap.ssid, 1, 14)
         elseif ap.is_hidden then
-            display_name = "<CLOAKED-AP>"
+            display_name = (ap.vendor and ap.vendor ~= "") and ("<" .. ap.vendor:sub(1, 12) .. ">") or "<CLOAKED-AP>"
         else
             display_name = string.sub(ap.ssid, 1, 15)
         end
@@ -162,6 +184,7 @@ function do_scan()
         for _, ap in ipairs(results) do
             local is_hidden = (ap.hidden == true) or (#ap.ssid == 0) or (ap.ssid == "<HIDDEN>")
             ap.is_hidden = is_hidden
+            ap.vendor = lookup_vendor(ap.bssid)
 
             if ap.bssid and decloaked_cache[ap.bssid] then
                 ap.ssid = decloaked_cache[ap.bssid]
@@ -193,8 +216,9 @@ function do_scan()
                 local bssid_str = ap.bssid or "UNKNOWN"
                 local clean_ssid = ap.ssid:gsub("\"", "'")
                 local is_dec = ap.decloaked and "true" or "false"
-                local line = string.format("%d,\"%s\",\"%s\",%d,%d,%s,%s\n",
-                    now, bssid_str, clean_ssid, ap.rssi, ap.channel, tostring(ap.encrypted), is_dec)
+                local clean_vendor = (ap.vendor or ""):gsub("\"", "'")
+                local line = string.format("%d,\"%s\",\"%s\",%d,%d,%s,%s,\"%s\"\n",
+                    now, bssid_str, clean_ssid, ap.rssi, ap.channel, tostring(ap.encrypted), is_dec, clean_vendor)
                 append_record(config.log_file, line)
                 total_logged = total_logged + 1
             end

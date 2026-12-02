@@ -17,7 +17,7 @@ local COL_WHITE   = 0xFFFF
 local COL_MUTED   = 0x8410
 
 local mode = 1         -- 1 = TARGET PICKER, 2 = LOCKED HUNT
-local targets = {}     -- { radio="WIFI"|"BLE", mac, name, rssi, ch }
+local targets = {}     -- { radio="WIFI"|"BLE", mac, name, rssi, ch, vendor }
 local sel_idx = 1
 local locked = nil
 local cur_rssi = -100
@@ -30,6 +30,28 @@ local last_btn_ms = 0
 local b_held_start = 0
 local dirty = true
 
+-- Load OUI vendor lookup from /config/ouis.cfg (or .example)
+local VENDOR_OUI = {}
+do
+    local txt = meow.read_file("/config/ouis.cfg") or meow.read_file("/config/ouis.cfg.example")
+    if txt then
+        for line in txt:gmatch("[^\r\n]+") do
+            line = line:match("^%s*(.-)%s*$")
+            if line ~= "" and not line:match("^[#;]") then
+                local pfx, _, _, lbl = line:match("^([^,]+),([^,]+),([^,]+),(.+)$")
+                if pfx and lbl then
+                    VENDOR_OUI[pfx:match("^%s*(.-)%s*$"):upper()] = lbl:match("^%s*(.-)%s*$")
+                end
+            end
+        end
+    end
+end
+
+local function lookup_vendor(mac)
+    if not mac then return nil end
+    return VENDOR_OUI[mac:upper():sub(1, 8)]
+end
+
 local function scan_targets()
     targets = {}
     meow.clear(COL_BG)
@@ -39,12 +61,14 @@ local function scan_targets()
 
     local aps = meow.wifi_scan() or {}
     for _, ap in ipairs(aps) do
+        local mac = (ap.bssid or ""):upper()
         table.insert(targets, {
-            radio = "WIFI",
-            mac   = (ap.bssid or ""):upper(),
-            name  = (ap.ssid and ap.ssid ~= "") and ap.ssid or "<HIDDEN>",
-            rssi  = ap.rssi or -99,
-            ch    = ap.channel or 1
+            radio  = "WIFI",
+            mac    = mac,
+            name   = (ap.ssid and ap.ssid ~= "") and ap.ssid or "<HIDDEN>",
+            rssi   = ap.rssi or -99,
+            ch     = ap.channel or 1,
+            vendor = lookup_vendor(mac)
         })
     end
 
@@ -52,12 +76,14 @@ local function scan_targets()
         local devs = meow.ble_scan(1200)
         if devs then
             for _, d in ipairs(devs) do
+                local mac = (d.mac or ""):upper()
                 table.insert(targets, {
-                    radio = "BLE",
-                    mac   = (d.mac or ""):upper(),
-                    name  = (d.name and d.name ~= "") and d.name or "BLE Device",
-                    rssi  = d.rssi or -99,
-                    ch    = 0
+                    radio  = "BLE",
+                    mac    = mac,
+                    name   = (d.name and d.name ~= "") and d.name or "BLE Device",
+                    rssi   = d.rssi or -99,
+                    ch     = 0,
+                    vendor = lookup_vendor(mac)
                 })
             end
         end
@@ -68,7 +94,35 @@ local function scan_targets()
     dirty = true
 end
 
-scan_targets()
+-- Check for one-tap handoff from surveillance_radar.lua or tracker_sweep.lua
+local function try_load_handoff()
+    local h = meow.read_file("/config/hunt_target.cfg")
+    if not h or #h < 10 then return false end
+    local line = h:match("[^\r\n]+")
+    if not line then return false end
+    local radio, mac, name, ch = line:match("^([^,]+),([^,]+),([^,]+),?(%d*)$")
+    if radio and mac and mac:match("^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x$") then
+        mac = mac:upper()
+        locked = {
+            radio  = radio:upper(),
+            mac    = mac,
+            name   = name or mac,
+            rssi   = -90,
+            ch     = tonumber(ch) or 1,
+            vendor = lookup_vendor(mac)
+        }
+        cur_rssi = -90; prev_rssi = -90; peak_rssi = -90
+        last_seen_ms = 0
+        mode = 2
+        dirty = true
+        return true
+    end
+    return false
+end
+
+if not try_load_handoff() then
+    scan_targets()
+end
 
 local function rssi_to_pct(rssi)
     -- Map -100 dBm .. -30 dBm -> 0 .. 100%
@@ -158,7 +212,8 @@ local function draw_picker()
             local y = 36 + row * 42
             if idx == sel_idx then meow.rect(8, y, 304, 40, 0x2965, true) end
             local rcol = (t.radio == "WIFI") and COL_CYAN or COL_ORANGE
-            meow.text(12, y + 3, string.format("[%s] %s", t.radio, t.name:sub(1, 20)), rcol)
+            local vtag = t.vendor and (" [" .. t.vendor:sub(1, 10) .. "]") or ""
+            meow.text(12, y + 3, string.format("[%s] %s", t.radio, (t.name:sub(1, 14) .. vtag):sub(1, 24)), rcol)
             meow.text(12, y + 21, string.format("%s  %ddBm", t.mac, t.rssi), COL_MUTED)
         end
     end
@@ -184,7 +239,8 @@ local function draw_hunt()
     -- Target Card
     meow.rect(8, 30, 304, 52, COL_PANEL, true)
     meow.rect(8, 30, 304, 52, COL_BORDER, false)
-    meow.text(16, 35, locked.name:sub(1, 28), COL_WHITE)
+    local vlbl = locked.vendor and (" [" .. locked.vendor:sub(1, 12) .. "]") or ""
+    meow.text(16, 35, (locked.name:sub(1, 16) .. vlbl):sub(1, 28), COL_WHITE)
     meow.text(16, 55, locked.mac .. (locked.ch > 0 and (" CH" .. tostring(locked.ch)) or ""), COL_MUTED)
 
     -- Giant Proximity Meter
@@ -245,6 +301,8 @@ function on_loop()
         else
             if meow.btn("A") then
                 mode = 1; locked = nil; meow.led(0, 0, 0)
+                meow.write_file("/config/hunt_target.cfg", "")
+                if #targets == 0 then scan_targets() end
                 meow.tone(1100, 40)
                 last_btn_ms = now; dirty = true
             elseif meow.btn("RIGHT") or meow.btn("LEFT") then

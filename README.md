@@ -66,7 +66,8 @@ All apps are designed to be **100% universal and customizable without editing Lu
 | [`config/rogue_ap.cfg.example`](config/rogue_ap.cfg.example) | `rogue_ap_watch.lua` | `SCAN_INTERVAL_MS`, `ALERT_OPEN_AP`, `RSSI_SPIKE_DBM`, `TRUSTED` BSSID baselines. |
 | [`config/env.cfg.example`](config/env.cfg.example) | `env_sentinel.lua` | `LOG_INTERVAL_SEC`, `LOG_FILE`, `VOX_THRESHOLD`, `VOX_CLIP_SEC`. |
 | [`config/nfc_list.cfg.example`](config/nfc_list.cfg.example) | `nfc_inspector.lua` | Custom `.nfc` capture filenames under `/nfc/` to inspect. |
-| [`config/sentinel.cfg.example`](config/sentinel.cfg.example) | `surveillance_radar.lua` | `MIN_CONFIDENCE`, `LISTENER_MODE`, `IBEACON_MODE`, custom `MY_ALERT` patterns. |
+| [`config/sentinel.cfg.example`](config/sentinel.cfg.example) | `surveillance_radar.lua` | `MIN_CONFIDENCE`, `LISTENER_MODE`, `IBEACON_MODE`, `RELAY_ESPNOW`, custom `MY_ALERT` patterns. |
+| [`config/ouis.cfg.example`](config/ouis.cfg.example) | `surveillance_radar.lua` / `fox_hunt.lua` / `wifi_wardrive.lua` | Externalized 100+ IEEE-audited surveillance & hardware vendor OUI database (`PREFIX,TYPE,CONF,LABEL`). |
 | [`config/ignore.cfg.example`](config/ignore.cfg.example) | `surveillance_radar.lua` / `tracker_sweep.lua` | Shared MAC address ignore list for personal devices. |
 | [`config/squad.cfg.example`](config/squad.cfg.example) | `espnow_walkie.lua` | Off-grid ESP-NOW `CALLSIGN`, `CHANNEL`, and `SQUAD_KEY`. |
 

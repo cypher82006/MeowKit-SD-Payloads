@@ -34,6 +34,8 @@ local sel_idx = 1
 local pocket_mode = false
 local bt_error = nil
 local csv_ready = false
+local toast_msg = nil
+local toast_until = 0
 local last_sweep_ms = -99999
 local last_btn_ms = 0
 local b_held_start = 0
@@ -124,6 +126,10 @@ local function run_sweep()
 end
 
 local function draw_ui()
+    if toast_msg and now >= toast_until then
+        toast_msg = nil; dirty = true
+    end
+
     if pocket_mode then return end
     meow.clear(COL_BG)
 
@@ -164,7 +170,12 @@ local function draw_ui()
     end
 
     meow.rect(0, 218, 320, 22, COL_PANEL, true)
-    meow.text(6, 221, "[A]IGNORE [>]POCKET [^v]SEL", COL_CYAN)
+    meow.text(6, 221, "[<]HUNT [A]IGN [>]PCKT [^v]S", COL_CYAN)
+    if toast_msg and meow.millis() < toast_until then
+        meow.rect(30, 96, 260, 44, COL_PANEL, true)
+        meow.rect(30, 96, 260, 44, COL_LIME, false)
+        meow.text(44, 110, toast_msg, COL_LIME)
+    end
     dirty = false
 end
 
@@ -182,6 +193,10 @@ function on_loop()
         b_held_start = 0
     end
 
+    if toast_msg and now >= toast_until then
+        toast_msg = nil; dirty = true
+    end
+
     if pocket_mode then
         if meow.btn("A") or meow.btn("LEFT") or meow.btn("RIGHT") or meow.btn("UP") or meow.btn("DOWN") then
             pocket_mode = false
@@ -194,6 +209,17 @@ function on_loop()
             sel_idx = sel_idx + 1; last_btn_ms = now; dirty = true
         elseif meow.btn("UP") and sel_idx > 1 then
             sel_idx = sel_idx - 1; last_btn_ms = now; dirty = true
+        elseif meow.btn("LEFT") and #trackers > 0 then
+            local t = trackers[sel_idx]
+            if t then
+                local line = string.format("BLE,%s,%s_%s,0\n", t.mac, t.kind, (t.label or "Tag"):gsub(",", "_"))
+                meow.write_file("/config/hunt_target.cfg", line)
+                toast_msg = "SENT TO FOX_HUNT!"
+                toast_until = now + 1500
+                meow.tone(2200, 60)
+                dirty = true
+            end
+            last_btn_ms = now
         elseif meow.btn("RIGHT") then
             pocket_mode = true
             if meow.backlight then meow.backlight(0) end
