@@ -1,0 +1,38 @@
+Filetype: IR signals file
+Version: 1
+# Camera Remote Shutter Triggers (Sony Alpha/NEX, Canon RC-6, Nikon ML-L3)
+name: Sony_Shutter
+type: parsed
+protocol: SIRC20
+address: 3A 1E 00 00
+command: 2D 00 00 00
+#
+name: Sony_Shutter_2s
+type: parsed
+protocol: SIRC20
+address: 3A 1E 00 00
+command: 37 00 00 00
+#
+name: Sony_Video_Rec
+type: parsed
+protocol: SIRC20
+address: 3A 1E 00 00
+command: 48 00 00 00
+#
+name: Canon_Shutter
+type: raw
+frequency: 32700
+duty_cycle: 0.330000
+data: 489 7330 489
+#
+name: Canon_Shutter_2s
+type: raw
+frequency: 32700
+duty_cycle: 0.330000
+data: 489 5360 489
+#
+name: Nikon_Shutter
+type: raw
+frequency: 38400
+duty_cycle: 0.330000
+data: 2000 27830 390 1580 410 3580 400 63200 2000 27830 390 1580 410 3580 400

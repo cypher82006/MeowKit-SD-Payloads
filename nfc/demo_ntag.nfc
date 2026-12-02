@@ -1,0 +1,14 @@
+Filetype: Flipper NFC device
+Version: 4
+Device type: ISO14443-3A
+UID: 04 A1 B2 C3 D4 E5 F6
+ATQA: 00 44
+SAK: 00
+# MeowKit capture: identity and publicly readable data, no authentication keys.
+Meow manual: 0
+Meow expected bytes: 16
+Meow memory state: 1
+Meow memory: 04 A1 B2 01 C3 D4 E5 F6 48 00 00 00 E1 10 12 00
+Meow NDEF expected: 17
+Meow NDEF state: 2
+Meow NDEF: D1 01 0D 55 04 64 61 72 6B 63 79 66 72 2E 78 79 7A

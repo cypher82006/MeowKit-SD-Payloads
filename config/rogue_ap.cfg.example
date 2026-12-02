@@ -1,0 +1,16 @@
+# ========================================================
+# MEOWKit S3 // Rogue AP & Evil-Twin Watchdog Config
+# Used by: /apps/rogue_ap_watch.lua
+# Format:
+#   SCAN_INTERVAL_MS=6000
+#   ALERT_OPEN_AP=true
+#   RSSI_SPIKE_DBM=-40
+#   LOG_FILE=/logs/rogue_ap.csv
+#   TRUSTED=SSID,AA:BB:CC:DD:EE:FF
+# Press [A] in-app to snapshot all visible APs as trusted.
+# ========================================================
+SCAN_INTERVAL_MS=6000
+ALERT_OPEN_AP=true
+RSSI_SPIKE_DBM=-38
+LOG_FILE=/logs/rogue_ap.csv
+# TRUSTED=MyHomeWiFi,90:CA:FA:00:11:22

@@ -1,0 +1,15 @@
+REM ========================================================
+REM MEOWKit S3 // Two-Stage UAC-Safe Windows Admin Audit
+REM Uses v1.0.4 WAIT_FOR_BUTTON_PRESS checkpoint for UAC
+REM ========================================================
+DEFAULT_DELAY 120
+DELAY 400
+GUI r
+DELAY 450
+STRING powershell
+DELAY 150
+CTRL-SHIFT ENTER
+REM Approve UAC on host, then press [A] on MEOWKit to run Stage 2
+WAIT_FOR_BUTTON_PRESS
+DELAY 600
+STRINGLN $out="$env:USERPROFILE\Desktop\admin_audit_$(Get-Date -f yyyyMMdd_HHmm).txt"; "=== HOST ===" | Out-File $out; systeminfo | Select-String 'OS Name|OS Version|System Boot|Domain' | Out-File $out -Append; "`n=== FIREWALL ===" | Out-File $out -Append; Get-NetFirewallProfile | Select Name,Enabled | ft -Auto | Out-File $out -Append; "`n=== LISTENING PORTS ===" | Out-File $out -Append; Get-NetTCPConnection -State Listen | Select LocalAddress,LocalPort,OwningProcess | Sort LocalPort | ft -Auto | Out-File $out -Append; "`n=== DEFENDER ===" | Out-File $out -Append; Get-MpComputerStatus | Select AMServiceEnabled,RealTimeProtectionEnabled,AntivirusSignatureLastUpdated | fl | Out-File $out -Append; Write-Host "Saved -> $out" -ForegroundColor Green

@@ -1,0 +1,22 @@
+REM ========================================================
+REM MEOWKit S3 // BLE Media & Presentation Remote Deck
+REM Optimized for v1.0.4 Bluetooth HID + WAIT_FOR_BUTTON_PRESS
+REM Each [A] press steps through common media/deck controls
+REM ========================================================
+DEFAULT_DELAY 150
+REM Checkpoint 1: Toggle Play / Pause
+MEDIA PLAY_PAUSE
+WAIT_FOR_BUTTON_PRESS
+REM Checkpoint 2: Volume Up x3
+MEDIA VOLUME_UP
+REPEAT 2
+WAIT_FOR_BUTTON_PRESS
+REM Checkpoint 3: Next Track / Slide
+MEDIA NEXT_TRACK
+WAIT_FOR_BUTTON_PRESS
+REM Checkpoint 4: Toggle Mute
+MEDIA MUTE
+WAIT_FOR_BUTTON_PRESS
+REM Checkpoint 5: Restore Unmute & Pause
+MEDIA MUTE
+MEDIA PLAY_PAUSE

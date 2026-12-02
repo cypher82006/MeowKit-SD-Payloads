@@ -1,0 +1,12 @@
+# ========================================================
+# MEOWKit S3 // NFC Capture Inspector File Index
+# Used by: /apps/nfc_inspector.lua
+# List .nfc filenames located in /nfc/ (one per line).
+# Common defaults (Card.nfc..Card10.nfc, demo_ntag.nfc)
+# are also probed automatically.
+# ========================================================
+demo_ntag.nfc
+Card.nfc
+Card2.nfc
+Badge.nfc
+Tag.nfc

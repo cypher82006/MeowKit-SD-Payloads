@@ -1,0 +1,15 @@
+# ========================================================
+# MEOWKit S3 // Touchscreen Macro & Webhook Deck Config
+# Used by: /apps/macro_deck.lua
+# Format: LABEL,TYPE,TARGET[,EXTRA]
+#   HTTP -> LABEL,HTTP,http://192.168.1.10:8080/api/ping
+#   UDP  -> LABEL,UDP,192.168.1.255:44555,CMD_TRIGGER
+#   WOL  -> LABEL,WOL,192.168.1.255,AA:BB:CC:DD:EE:FF
+# (Up to 6 tiles on the 3x2 touch grid. Avoid 00 octets in WOL MACs.)
+# ========================================================
+PING GW,HTTP,http://192.168.1.1/
+HEALTH,HTTP,http://192.168.1.10:8080/health
+BACKUP,HTTP,http://192.168.1.50:5000/trigger
+MESH PING,UDP,192.168.1.255:44555,MEOW_PING
+ALERT ON,UDP,192.168.1.255:44555,ALERT_START
+WAKE LAB,WOL,192.168.1.255,DE:AD:BE:EF:12:34

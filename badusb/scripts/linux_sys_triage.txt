@@ -1,0 +1,9 @@
+REM ========================================================
+REM MEOWKit S3 // Linux System & Network Triage Snapshot
+REM Authorized lab diagnostic for GNOME/Ubuntu/Kali desktops
+REM ========================================================
+DEFAULT_DELAY 120
+DELAY 400
+CTRL-ALT t
+DELAY 900
+STRINGLN OUT="$HOME/linux_triage_$(date +%Y%m%d_%H%M).txt"; { echo "=== HOST ==="; uname -a; hostnamectl 2>/dev/null; echo "=== IP ==="; ip -brief addr; echo "=== ROUTES ==="; ip route; echo "=== SOCKETS ==="; ss -tuln; echo "=== MEM & DISK ==="; free -h; df -h -x tmpfs -x devtmpfs; echo "=== USERS ==="; who; } > "$OUT" && echo "Saved -> $OUT"

@@ -34,8 +34,10 @@ SD_CARD_ROOT/
 │   ├── hud.cfg.example     # Callsign, unit ID, accent color theme
 │   ├── alarm.cfg.example   # Motion sensitivity, arm delay, siren toggle
 │   └── recorder.cfg.example# Audio duration, output directory, prefix
-├── infrared/             # Universal IR remote dictionaries (.ir)
+├── infrared/             # Universal IR remote dictionaries & learned remotes (.ir)
+│   ├── remote/           # User-learned IR remote captures (v1.0.4+)
 │   └── universal/        # AC, Audio, Projectors, TVs, Fans, LEDs, Displays
+├── nfc/                  # ST25R3916 NFC captures (.nfc) (v1.0.4+)
 ├── music/                # Standalone audio files for the internal player
 ├── wifi.cfg              # Active Wi-Fi credentials (gitignored for opsec)
 └── recordings/           # Wiretap audio recordings (generated automatically)
@@ -60,6 +62,10 @@ All apps are designed to be **100% universal and customizable without editing Lu
 | [`config/hud.cfg.example`](config/hud.cfg.example) | `cyber_hud.lua` | `CALLSIGN`, `UNIT_ID`, `THEME` (`CYAN`, `LIME`, `ORANGE`, `RED`). |
 | [`config/alarm.cfg.example`](config/alarm.cfg.example) | `tamper_alarm.lua` | `ARM_DELAY_SEC`, `SENSITIVITY` (`HIGH`, `MED`, `LOW`), `SIREN_ENABLED`. |
 | [`config/recorder.cfg.example`](config/recorder.cfg.example) | `audio_recorder.lua` | `DEFAULT_DURATION_SEC`, `OUTPUT_DIR`, `FILE_PREFIX`. |
+| [`config/macros.cfg.example`](config/macros.cfg.example) | `macro_deck.lua` | 3×2 touchscreen tile definitions (`LABEL,HTTP|UDP|WOL,TARGET[,EXTRA]`). |
+| [`config/rogue_ap.cfg.example`](config/rogue_ap.cfg.example) | `rogue_ap_watch.lua` | `SCAN_INTERVAL_MS`, `ALERT_OPEN_AP`, `RSSI_SPIKE_DBM`, `TRUSTED` BSSID baselines. |
+| [`config/env.cfg.example`](config/env.cfg.example) | `env_sentinel.lua` | `LOG_INTERVAL_SEC`, `LOG_FILE`, `VOX_THRESHOLD`, `VOX_CLIP_SEC`. |
+| [`config/nfc_list.cfg.example`](config/nfc_list.cfg.example) | `nfc_inspector.lua` | Custom `.nfc` capture filenames under `/nfc/` to inspect. |
 
 ---
 
@@ -75,6 +81,8 @@ All applications execute dynamically via **App 11 (SD Apps)**. Under the **DarkC
 | [`radar_recon.lua`](apps/radar_recon.lua) | Lua 5.4 | **Tactical Signal Radar:** Real-time sweeping polar radar rendering detected 802.11 APs positioned by signal attenuation ring and channel azimuth with integer-safe trigonometry math. |
 | [`findmy_beacon.lua`](apps/findmy_beacon.lua) | Lua 5.4 | **Apple AirTag / FindMy Emulation:** Broadcasts cryptographic Apple FindMy telemetry packets. Upgraded with static canvas caching for zero screen tearing and flicker-free 30 FPS updates. |
 | [`rf_waterfall.lua`](apps/rf_waterfall.lua) | Lua 5.4 | **RF Waterfall Spectral Display:** Visual spectrogram tracking channel utilization and radio energy across the 2.4 GHz spectrum. |
+| [`rogue_ap_watch.lua`](apps/rogue_ap_watch.lua) | Lua 5.4 | **Rogue AP & Evil-Twin Watchdog:** Learns trusted SSID→BSSID baselines (`[A]`), alerts on cloned SSIDs, open APs, and RSSI spikes, and logs events to `/logs/rogue_ap.csv`. |
+| [`emf_sweeper.lua`](apps/emf_sweeper.lua) | Lua 5.4 | **Magnetic / EMF Field Sweeper:** Live BMM150 3-axis magnetometer `µT` trace with Geiger-style audio click generator and `[A]` baseline tare for locating hidden magnets, speakers, and wiring. |
 
 ### 🛠️ Field Operations & Telemetry
 
@@ -86,6 +94,8 @@ All applications execute dynamically via **App 11 (SD Apps)**. Under the **DarkC
 | [`cyber_workbench.wasm`](apps/cyber_workbench.wasm) | WebAssembly | **Tactical Cyber Workbench:** Ultra-compact 4.9 KB Rust/Wasm3 binary. Features 4 modes: Radix converter (DEC/HEX/BIN/ASCII), XOR Cipher & bitmask generator with dynamic keystream, hardware CRC32 & Adler32 checksum engines, and C / PowerShell shellcode array export with live D-Pad byte cycling. |
 | [`rf_calc.wasm`](apps/rf_calc.wasm) | WebAssembly | **Tactical RF Link Budget & Spectrum Architect:** 5.4 KB Rust/Wasm3 RF engineering tool with Free Space Path Loss (FSPL) calculator, 1st Fresnel Zone 60% clearance radius analyzer, and EIRP power conversion (dBm <-> mW) with built-in Sub-GHz (433/868/915 MHz), 2.4 GHz, and 5.8 GHz presets. |
 | [`net_calc.wasm`](apps/net_calc.wasm) | WebAssembly | **Tactical IPv4 Subnet & Exploit Formatter:** 5.3 KB Rust/Wasm3 network tool computing Netmask, Wildcard ACL, Network/Broadcast, and Usable Host ranges for any /0 to /32 CIDR, converting IPs to SSRF/Exploit bypass formats (Decimal Dword, Hex, Binary), and an interactive VLSM reference matrix. |
+| [`encode_lab.wasm`](apps/encode_lab.wasm) | WebAssembly | **Encoding & Crypto Pocket Lab:** 4.9 KB Rust/Wasm3 binary with RFC 4648 Base64, URL percent-encoding, Hex stream, configurable ROT-N cipher, CRC32/FNV-1a/DJB2/Adler32, and full FIPS 180-4 SHA-256 digest engine. |
+| [`signal_beacon.wasm`](apps/signal_beacon.wasm) | WebAssembly | **Morse CW & DTMF Tone Beacon:** 3.4 KB Rust/Wasm3 acoustic generator transmitting ITU-R Morse code callsigns/SOS and dual-burst DTMF/1 kHz calibration tones. |
 | [`subnet_calc.lua`](apps/subnet_calc.lua) | Lua 5.4 | **Pure Lua Subnet Calculator:** Zero-dependency fallback providing instant CIDR and VLSM subnet breakdowns. |
 
 ### 🛡️ Utilities & Hardware Hacking
@@ -101,6 +111,11 @@ All applications execute dynamically via **App 11 (SD Apps)**. Under the **DarkC
 | [`secure_vault.lua`](apps/secure_vault.lua) | Lua 5.4 | **Encrypted Field Notepad:** Password-protected encrypted text storage for sensitive credentials and notes. |
 | [`pocket_synth.lua`](apps/pocket_synth.lua) | Lua 5.4 | **Acoustic Synthesizer:** Real-time interactive frequency tone generator using the onboard I2S speaker. |
 | [`network_triage.lua`](apps/network_triage.lua) | Lua 5.4 | **Network Diagnostics:** Automated gateway, DNS, and IP configuration inspector. |
+| [`macro_deck.lua`](apps/macro_deck.lua) | Lua 5.4 | **Touchscreen Macro & Webhook Deck:** 3×2 FT6336 capacitive touch grid firing HTTP webhooks, UDP triggers, and Wake-on-LAN magic packets from `/config/macros.cfg`. |
+| [`analog_bench.lua`](apps/analog_bench.lua) | Lua 5.4 | **Pocket Analog Voltmeter & Signal Generator:** Rolling 12-bit 0–3.3 V ADC oscilloscope + manual/pulsed (1–20 Hz) GPIO square-wave driver. |
+| [`nfc_inspector.lua`](apps/nfc_inspector.lua) | Lua 5.4 | **NFC Capture Inspector & NDEF Decoder:** Pairs with `v1.0.4` App 10 (ST25R3916 NFC) to inspect `/nfc/*.nfc` captures, decoding UID/ATQA/SAK, memory status, and NDEF Text/URI records. |
+| [`env_sentinel.lua`](apps/env_sentinel.lua) | Lua 5.4 | **Environmental & VOX Acoustic Sentinel:** Logs board temperature, battery, and mic noise floor to `/logs/env.csv` or auto-triggers WAV recordings on sound threshold breach. |
+| [`sys_diag.lua`](apps/sys_diag.lua) | Lua 5.4 | **System & Heap Diagnostics:** Single-screen PSRAM/SRAM free heap, fragmentation, GC trigger, battery, thermal, Wi-Fi, and I2C/NFC bus verifier. |
 
 ---
 
@@ -114,6 +129,9 @@ The BadUSB engine turns the MEOWKit S3 into a programmable HID keyboard / mouse 
 * `dev_terminal_prep.txt`: Instantly spawns and styles administrative shells.
 * `anti_sleep_jiggler.txt`: Mouse micro-movement injector preventing lock-screen timeouts during long audits.
 * `Install_qFlipper_*.txt`: Rapid staging scripts for desktop utilities across Windows, Linux, and macOS.
+* `admin_uac_audit.txt`: Two-stage UAC-safe elevated Windows audit using `v1.0.4` `WAIT_FOR_BUTTON_PRESS` checkpoint.
+* `ble_media_deck.txt`: Cable-free Bluetooth HID media & presentation controller with `MEDIA` commands and `[A]` checkpoints.
+* `win_net_diagnostics.txt`, `linux_sys_triage.txt`, `macos_sys_audit.txt`: Cross-platform authorized network & host triage snapshots.
 
 ### Layout Maps (`/badusb/layouts/`)
 Full support for international keyboard mapping: `en-US`, `en-UK`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `cz_CS`, `dvorak`, `colemak`, and more.
@@ -126,8 +144,9 @@ Contains raw `.ir` frequency dictionaries compatible with home appliances, telev
 * `universal/tv.ir` (Samsung, LG, Sony, Vizio, TCL, Hisense, Panasonic)
 * `universal/ac.ir` (Daikin, Mitsubishi, Carrier, LG, Gree)
 * `universal/audio.ir` (Soundbars, AVRs, Amps)
-* `universal/projector.ir` (Epson, BenQ, Optoma)
+* `universal/projectors.ir` (Epson, BenQ, Optoma)
 * `universal/fans.ir` & `universal/leds.ir` (Home automation, LED strip controllers)
+* `remote/Vizio_TV.ir`, `remote/RGB_LED_24Key.ir`, `remote/Camera_Triggers.ir` (One-tap saved remotes for Vizio TVs, 24-key RGB LED strips, and Sony/Canon/Nikon camera shutters)
 
 ---
 

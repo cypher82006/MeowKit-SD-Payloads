@@ -1,0 +1,11 @@
+REM ========================================================
+REM MEOWKit S3 // macOS System & Network Audit Snapshot
+REM Launches Terminal via Spotlight and writes Desktop report
+REM ========================================================
+DEFAULT_DELAY 150
+DELAY 500
+GUI SPACE
+DELAY 400
+STRINGLN Terminal
+DELAY 900
+STRINGLN OUT="$HOME/Desktop/macos_audit_$(date +%Y%m%d_%H%M).txt"; { echo "=== OS ==="; sw_vers; uname -a; echo "=== INTERFACES ==="; ifconfig | grep -E "^[a-z]|inet "; echo "=== DNS ==="; scutil --dns | head -n 40; echo "=== ROUTES ==="; netstat -rn -f inet; echo "=== LISTENING ==="; lsof -nP -iTCP -sTCP:LISTEN 2>/dev/null; } > "$OUT" && echo "Saved -> $OUT"

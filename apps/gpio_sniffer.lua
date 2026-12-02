@@ -21,6 +21,7 @@ local KNOWN_CHIPS = {
     ["0x38"] = "FT6336 (Touch CTP)",
     ["0x41"] = "ES7210 (Mic ADC)",
     ["0x44"] = "SHT30 (Env Sensor)",
+    ["0x50"] = "ST25R3916 (NFC)",
     ["0x51"] = "PCF8563 (RTC Clock)",
     ["0x68"] = "BMI270 (6-Axis IMU)"
 }
@@ -29,6 +30,9 @@ local mode = 1 -- 1 = I2C Bus Scan, 2 = Logic Probe
 local detected_devices = {}
 local last_scan_time = 0
 local last_toggle_time = 0
+local last_scroll_time = 0
+local scroll_offset = 0
+local MAX_I2C_ROWS = 7
 
 -- Logic waveform trace buffer (60 points)
 local trace = {}
@@ -61,22 +65,43 @@ function on_loop()
         if now - last_scan_time > 3000 then
             last_scan_time = now
             detected_devices = meow.i2c_scan() or {}
+            local max_scroll = math.max(0, #detected_devices - MAX_I2C_ROWS)
+            if scroll_offset > max_scroll then scroll_offset = max_scroll end
         end
 
-        meow.rect(10, 46, 300, 148, COL_PANEL, true)
-        meow.rect(10, 46, 300, 148, COL_BORDER, false)
-        meow.text(18, 52, string.format("DETECTED I2C ASSETS (%d TOTAL):", #detected_devices), COL_LIME)
-
-        for i, addr in ipairs(detected_devices) do
-            if i <= 6 then
-                local y = 72 + (i - 1) * 19
-                local name = KNOWN_CHIPS[addr] or "External / Custom Device"
-                meow.text(22, y, addr, COL_CYAN)
-                meow.text(75, y, "-> " .. name, (KNOWN_CHIPS[addr] and COL_TEXT or COL_ORANGE))
+        local max_scroll = math.max(0, #detected_devices - MAX_I2C_ROWS)
+        if max_scroll > 0 and (now - last_scroll_time > 180) then
+            if meow.btn("DOWN") and scroll_offset < max_scroll then
+                scroll_offset = scroll_offset + 1
+                last_scroll_time = now
+            elseif meow.btn("UP") and scroll_offset > 0 then
+                scroll_offset = scroll_offset - 1
+                last_scroll_time = now
             end
         end
 
-        meow.text(18, 204, "[A] Switch Mode   |   Hold [B] Return", COL_MUTED)
+        meow.rect(10, 46, 300, 150, COL_PANEL, true)
+        meow.rect(10, 46, 300, 150, COL_BORDER, false)
+        if max_scroll > 0 then
+            local first = scroll_offset + 1
+            local last = math.min(#detected_devices, scroll_offset + MAX_I2C_ROWS)
+            meow.text(18, 50, string.format("I2C ASSETS (%d-%d of %d):", first, last, #detected_devices), COL_LIME)
+        else
+            meow.text(18, 50, string.format("DETECTED I2C ASSETS (%d TOTAL):", #detected_devices), COL_LIME)
+        end
+
+        for row = 1, MAX_I2C_ROWS do
+            local idx = scroll_offset + row
+            local addr = detected_devices[idx]
+            if not addr then break end
+            local y = 70 + (row - 1) * 17
+            local name = KNOWN_CHIPS[addr] or "External / Custom Device"
+            meow.text(22, y, addr, COL_CYAN)
+            meow.text(75, y, "-> " .. name, (KNOWN_CHIPS[addr] and COL_TEXT or COL_ORANGE))
+        end
+
+        meow.rect(10, 200, 300, 24, COL_BG, true)
+        meow.text(18, 204, max_scroll > 0 and "[^v]Scroll  [A]Mode  Hold[B]Exit" or "[A] Switch Mode   |   Hold [B] Return", COL_MUTED)
 
     else
         -- ══════════════════════════════════════════════════════

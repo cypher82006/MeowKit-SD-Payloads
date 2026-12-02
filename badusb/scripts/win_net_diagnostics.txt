@@ -1,0 +1,9 @@
+REM ========================================================
+REM MEOWKit S3 // Windows Network Diagnostics Report
+REM Exports IP, Routes, DNS, ARP & TCP state to Desktop
+REM ========================================================
+DEFAULT_DELAY 120
+DELAY 400
+GUI r
+DELAY 450
+STRINGLN powershell -NoExit -Command "$f=\"$env:USERPROFILE\Desktop\net_diag_$(Get-Date -f yyyyMMdd_HHmm).txt\"; '=== IPCONFIG ===' | Out-File $f; ipconfig /all | Out-File $f -Append; '=== ROUTES ===' | Out-File $f -Append; route print | Out-File $f -Append; '=== ARP ===' | Out-File $f -Append; arp -a | Out-File $f -Append; '=== DNS ===' | Out-File $f -Append; Get-DnsClientServerAddress -AddressFamily IPv4 | ft -Auto | Out-File $f -Append; '=== TCP ===' | Out-File $f -Append; Get-NetTCPConnection -State Listen,Established | Select LocalAddress,LocalPort,RemoteAddress,RemotePort,State | Sort State,LocalPort | ft -Auto | Out-File $f -Append; Write-Host \"Report saved -> $f\" -ForegroundColor Cyan"

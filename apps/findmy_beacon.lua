@@ -106,16 +106,31 @@ function on_loop()
 
     -- ── Controls: Button A Toggles Beacon ──
     if meow.btn("A") or meow.btn(0) then
-        beacon_active = not beacon_active
-        if beacon_active then
-            start_ms = now
-            packets_sent = 0
-            last_sec = -1
-            meow.ble_airtag(true)
-            meow.tone(2200, 60)
-            meow.delay(60)
-            meow.tone(2600, 90)
+        if not beacon_active then
+            local ok = meow.ble_airtag(true)
+            if ok then
+                beacon_active = true
+                start_ms = now
+                packets_sent = 0
+                last_sec = -1
+                meow.tone(2200, 60)
+                meow.delay(60)
+                meow.tone(2600, 90)
+                update_state_ui(true)
+            else
+                beacon_active = false
+                meow.led(255, 0, 0)
+                meow.tone(400, 120)
+                meow.rect(210, 2, 105, 20, COL_PANEL, true)
+                meow.text(222, 4, "[BT ERR]", COL_RED)
+                meow.rect(10, 96, 300, 52, COL_RED, false)
+                meow.rect(18, 118, 280, 24, COL_PANEL, true)
+                meow.text(18, 120, "ERR: ENABLE BT IN SETTINGS", COL_RED)
+                meow.delay(180)
+                meow.led(0, 0, 0)
+            end
         else
+            beacon_active = false
             meow.ble_airtag(false)
             meow.led(0, 0, 0)
             meow.tone(1200, 100)
@@ -123,8 +138,8 @@ function on_loop()
             -- Reset status text to idle
             meow.rect(18, 118, 280, 24, COL_PANEL, true)
             meow.text(18, 120, "STATUS: INACTIVE / RADIO OFF", COL_ORANGE)
+            update_state_ui(false)
         end
-        update_state_ui(beacon_active)
         meow.delay(220)
     end
 
