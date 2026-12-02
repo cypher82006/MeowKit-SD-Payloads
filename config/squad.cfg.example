@@ -1,0 +1,8 @@
+# ========================================================
+# MEOWKit S3 // Off-Grid ESP-NOW Squad Mesh Config
+# Used by: /apps/espnow_walkie.lua
+# No Wi-Fi router needed — units communicate directly on CHANNEL!
+# ========================================================
+CALLSIGN=DARKCYFR
+CHANNEL=1
+SQUAD_KEY=MEOWNET1

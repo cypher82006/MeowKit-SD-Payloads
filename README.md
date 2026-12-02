@@ -66,6 +66,9 @@ All apps are designed to be **100% universal and customizable without editing Lu
 | [`config/rogue_ap.cfg.example`](config/rogue_ap.cfg.example) | `rogue_ap_watch.lua` | `SCAN_INTERVAL_MS`, `ALERT_OPEN_AP`, `RSSI_SPIKE_DBM`, `TRUSTED` BSSID baselines. |
 | [`config/env.cfg.example`](config/env.cfg.example) | `env_sentinel.lua` | `LOG_INTERVAL_SEC`, `LOG_FILE`, `VOX_THRESHOLD`, `VOX_CLIP_SEC`. |
 | [`config/nfc_list.cfg.example`](config/nfc_list.cfg.example) | `nfc_inspector.lua` | Custom `.nfc` capture filenames under `/nfc/` to inspect. |
+| [`config/sentinel.cfg.example`](config/sentinel.cfg.example) | `surveillance_radar.lua` | `MIN_CONFIDENCE`, `LISTENER_MODE`, `IBEACON_MODE`, custom `MY_ALERT` patterns. |
+| [`config/ignore.cfg.example`](config/ignore.cfg.example) | `surveillance_radar.lua` / `tracker_sweep.lua` | Shared MAC address ignore list for personal devices. |
+| [`config/squad.cfg.example`](config/squad.cfg.example) | `espnow_walkie.lua` | Off-grid ESP-NOW `CALLSIGN`, `CHANNEL`, and `SQUAD_KEY`. |
 
 ---
 
@@ -83,6 +86,10 @@ All applications execute dynamically via **App 11 (SD Apps)**. Under the **DarkC
 | [`rf_waterfall.lua`](apps/rf_waterfall.lua) | Lua 5.4 | **RF Waterfall Spectral Display:** Visual spectrogram tracking channel utilization and radio energy across the 2.4 GHz spectrum. |
 | [`rogue_ap_watch.lua`](apps/rogue_ap_watch.lua) | Lua 5.4 | **Rogue AP & Evil-Twin Watchdog:** Learns trusted SSID→BSSID baselines (`[A]`), alerts on cloned SSIDs, open APs, and RSSI spikes, and logs events to `/logs/rogue_ap.csv`. |
 | [`emf_sweeper.lua`](apps/emf_sweeper.lua) | Lua 5.4 | **Magnetic / EMF Field Sweeper:** Live BMM150 3-axis magnetometer `µT` trace with Geiger-style audio click generator and `[A]` baseline tare for locating hidden magnets, speakers, and wiring. |
+| [`surveillance_radar.lua`](apps/surveillance_radar.lua) | Lua 5.4 | **Surveillance Radar & Threat Sentinel:** Multi-vector Wi-Fi + 802.11 sniff + BLE detector for Flock ALPR, Axon, Motorola/Genetec, Ray-Ban Meta, card skimmers, Raven, ASTM F3411 Remote ID drones, deauth floods, Evil-Twin, Flipper/Pwnagotchi, hotel listeners, channel airwave graph, and Pocket Mode. |
+| [`tracker_sweep.lua`](apps/tracker_sweep.lua) | Lua 5.4 | **BLE Anti-Stalking Tracker Sweeper:** Passive/active BLE detection for AirTag/FindMy, Samsung SmartTag, Google Find My Device, and Tile with multi-sweep "Following You" alerts, Pocket Mode, and shared ignore list. |
+| [`fox_hunt.lua`](apps/fox_hunt.lua) | Lua 5.4 | **Fox Hunt RSSI Direction Finder:** Lock onto any Wi-Fi BSSID or BLE MAC for live channel-locked RSSI proximity metering, Geiger audio ramp, and WS2812B signal heatmap. |
+| [`espnow_walkie.lua`](apps/espnow_walkie.lua) | Lua 5.4 | **Off-Grid ESP-NOW Squad Mesh:** Zero-router peer-to-peer squad chat, 1-tap tactical sighting relays, and Fox Hunt beacon mode with PSK squad isolation. |
 
 ### 🛠️ Field Operations & Telemetry
 

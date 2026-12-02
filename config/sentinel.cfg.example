@@ -1,0 +1,12 @@
+# ========================================================
+# MEOWKit S3 // Surveillance Radar & Threat Sentinel Config
+# Used by: /apps/surveillance_radar.lua
+# ========================================================
+MIN_CONFIDENCE=MED
+LISTENER_MODE=false
+IBEACON_MODE=false
+AUDIO_ALERTS=true
+LOG_FILE=/logs/sentinel.csv
+# Custom SSID/name patterns (substring match, case-insensitive)
+# MY_ALERT=FBI_Van
+# MY_ALERT=BodyCam
